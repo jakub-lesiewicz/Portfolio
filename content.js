@@ -12,7 +12,9 @@ const PORTFOLIO = {
     id: "showreel", title: "Showreel 2026", category: "",
     description: "A curated selection of recent 3D animation, motion design and visual experiments. Enjoy!",
     role: "3D Artist / Motion Designer", tools: "Blender, ComfyUI, After Effects", year: "2026",
-    videoSource: "local", videoUrl: "assets/videos/Showreel_2026.mp4",
+    /*videoSource: "local", videoUrl: "assets/videos/Showreel_2026.mp4",
+    */
+    videoSource: "youtube", videoUrl: "https://www.youtube.com/watch?v=M_-sv4Y4Le0",
     poster: "assets/images/Showreel_min.jpg"
   },
   projects: [
