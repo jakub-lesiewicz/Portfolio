@@ -67,7 +67,7 @@ button{font:inherit}
 .nav-dash{color:#9ca1ab;letter-spacing:0;user-select:none}
 .menu-toggle{display:none;background:none;border:0;color:var(--ink);font-size:22px;cursor:pointer}
 
-/* Centered hero with sculptural rings/ribbon backdrop */
+/* Centered hero with oversized overlapping sculptural rings on wide screens */
 .hero{
   position:relative;
   padding-top:18px;
@@ -76,7 +76,7 @@ button{font:inherit}
 }
 .hero-sculptural-bg{
   position:absolute;
-  inset:-30px 0 0;
+  inset:-60px 0 0;
   pointer-events:none;
   z-index:0;
 }
@@ -88,25 +88,25 @@ button{font:inherit}
   pointer-events:none;
 }
 .hero-sculptural-bg::before{
-  width:min(760px,82vw);
-  height:min(420px,46vw);
-  right:-110px;
-  top:42px;
-  border:54px solid rgba(255,255,255,.88);
+  width:min(1260px,96vw);
+  height:min(690px,54vw);
+  right:clamp(-240px,-10vw,-70px);
+  top:10px;
+  border:78px solid rgba(255,255,255,.86);
   box-shadow:
-    0 18px 40px rgba(17,18,20,.08),
-    inset 0 12px 24px rgba(17,18,20,.06);
-  transform:rotate(-28deg);
+    0 22px 48px rgba(17,18,20,.08),
+    inset 0 14px 28px rgba(17,18,20,.06);
+  transform:rotate(-26deg);
 }
 .hero-sculptural-bg::after{
-  width:min(680px,76vw);
-  height:min(340px,38vw);
-  left:-120px;
-  bottom:34px;
-  border:46px solid rgba(255,255,255,.78);
+  width:min(1160px,92vw);
+  height:min(600px,46vw);
+  left:clamp(-230px,-9vw,-60px);
+  bottom:-50%;
+  border:68px solid rgba(255,255,255,.78);
   box-shadow:
-    0 16px 36px rgba(17,18,20,.07),
-    inset 0 10px 22px rgba(17,18,20,.05);
+    0 18px 42px rgba(17,18,20,.07),
+    inset 0 12px 24px rgba(17,18,20,.05);
   transform:rotate(-18deg);
 }
 
@@ -613,8 +613,8 @@ button{font:inherit}
   .main-nav.open{display:flex}
   .nav-dash{display:none}
   .hero{padding-top:12px;padding-bottom:48px}
-  .hero-sculptural-bg::before{width:420px;height:230px;right:-110px;top:30px;border-width:28px}
-  .hero-sculptural-bg::after{width:380px;height:200px;left:-120px;bottom:24px;border-width:24px}
+  .hero-sculptural-bg::before{width:540px;height:300px;right:-140px;top:24px;border-width:34px}
+  .hero-sculptural-bg::after{width:500px;height:260px;left:-150px;bottom:14px;border-width:30px}
   .hero-signature-svg{height:clamp(55px,14.5vw,76px)}
   .showreel-frame-card{width:100%}
   .section-heading{display:block}

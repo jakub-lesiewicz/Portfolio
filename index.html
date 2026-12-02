@@ -182,7 +182,29 @@
       const animGrid = document.getElementById('animation-grid');
       const visualGrid = document.getElementById('visual-grid');
 
-      const getContentData = () => (typeof PORTFOLIO_CONTENT !== 'undefined' ? PORTFOLIO_CONTENT : (window.PORTFOLIO_CONTENT || window.siteContent || null));
+      const getContentData = () => (
+        typeof PORTFOLIO !== 'undefined' ? PORTFOLIO :
+        (typeof PORTFOLIO_CONTENT !== 'undefined' ? PORTFOLIO_CONTENT :
+        (window.PORTFOLIO || window.PORTFOLIO_CONTENT || window.siteContent || null))
+      );
+
+      const extractYouTubeId = (raw) => {
+        if (!raw || typeof raw !== 'string') return '';
+        const trimmed = raw.trim();
+        if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed;
+        const match = trimmed.match(/(?:v=|\/embed\/|\/shorts\/|\/v\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (match && match[1]) return match[1];
+        try {
+          const parsed = new URL(trimmed, 'https://www.youtube.com');
+          const vParam = parsed.searchParams.get('v');
+          if (vParam && /^[A-Za-z0-9_-]{11}$/.test(vParam)) return vParam;
+        } catch (_) {}
+        return '';
+      };
+
+      const buildYouTubeEmbedUrl = (ytId) => {
+        return `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+      };
 
       const openProjectInModal = (item, index = 0) => {
         if (!modal || !item) return;
@@ -203,17 +225,23 @@
         if (toolsEl) toolsEl.textContent = Array.isArray(item.tools) ? item.tools.join(', ') : (item.tools || 'Blender, ComfyUI, After Effects');
         if (yearEl) yearEl.textContent = item.year || '2026';
 
-        const videoSrc = item.video || item.src || item.file || '';
-        const embedUrl = item.embed || item.youtube || item.vimeo || '';
+        const isYouTube = String(item.videoSource || '').toLowerCase() === 'youtube';
+        const candidateUrl = item.videoUrl || item.embed || item.youtube || item.vimeo || item.video || item.src || item.file || '';
+        const ytId = isYouTube ? extractYouTubeId(candidateUrl) : extractYouTubeId(item.embed || item.youtube || item.videoUrl || '');
         const imageSrc = item.image || item.poster || item.thumbnail || '';
 
         if (mediaBox) {
-          if (embedUrl) {
-            mediaBox.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-          } else if (videoSrc) {
-            mediaBox.innerHTML = `<video src="${videoSrc}" ${imageSrc ? `poster="${imageSrc}"` : ''} controls autoplay playsinline style="width:100%;height:100%;object-fit:contain;background:#0d0e11"></video>`;
+          if (ytId) {
+            const embedSrc = buildYouTubeEmbedUrl(ytId);
+            mediaBox.innerHTML = `<iframe src="${embedSrc}" title="${(item.title || 'YouTube video').replace(/"/g, '&quot;')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;display:block"></iframe>`;
+          } else if (candidateUrl && (candidateUrl.includes('youtube.com/embed') || candidateUrl.includes('player.vimeo.com'))) {
+            mediaBox.innerHTML = `<iframe src="${candidateUrl}" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;display:block"></iframe>`;
+          } else if (candidateUrl && !isYouTube) {
+            mediaBox.innerHTML = `<video src="${candidateUrl}" ${imageSrc ? `poster="${imageSrc}"` : ''} controls autoplay playsinline style="width:100%;height:100%;object-fit:contain;background:#0d0e11"></video>`;
           } else if (imageSrc) {
             mediaBox.innerHTML = `<img src="${imageSrc}" alt="${item.title || ''}" style="width:100%;height:100%;object-fit:contain;background:#0d0e11">`;
+          } else {
+            mediaBox.innerHTML = '<div class="modal-placeholder">ADD A VIDEO URL IN content.js</div>';
           }
         }
 
@@ -224,47 +252,76 @@
 
       // 1. Showreel setup & "WATCH SHOWREEL" button trigger
       if (btn && video) {
-        const src = video.dataset.src || video.getAttribute('src') || 'assets/videos/Showreel_2026.mp4';
-        if (src && !video.src) video.src = src;
+        const data = getContentData();
+        const showreelData = (data && data.showreel) || {};
+        const isShowreelYT = String(showreelData.videoSource || '').toLowerCase() === 'youtube';
+        const showreelYTId = isShowreelYT ? extractYouTubeId(showreelData.videoUrl || '') : '';
+        const src = isShowreelYT ? '' : (showreelData.videoUrl || video.dataset.src || video.getAttribute('src') || 'assets/videos/Showreel_2026.mp4');
 
-        const revealFrame = () => btn.classList.add('has-frame');
-        video.addEventListener('loadeddata', revealFrame);
-        video.addEventListener('canplay', revealFrame);
+        if (isShowreelYT) {
+          // Do not try to load a YouTube watch URL inside an HTML5 <video> element
+          video.removeAttribute('src');
+          video.removeAttribute('data-src');
+          video.style.display = 'none';
+          if (poster) {
+            const customPoster = showreelData.poster || poster.getAttribute('src') || '';
+            if (customPoster) {
+              poster.src = customPoster;
+              poster.style.display = 'block';
+              poster.onerror = () => {
+                if (showreelYTId) {
+                  poster.onerror = null;
+                  poster.src = `https://img.youtube.com/vi/${showreelYTId}/maxresdefault.jpg`;
+                } else {
+                  poster.style.display = 'none';
+                }
+              };
+            } else if (showreelYTId) {
+              poster.src = `https://img.youtube.com/vi/${showreelYTId}/hqdefault.jpg`;
+              poster.style.display = 'block';
+            }
+          }
+        } else if (src) {
+          if (!video.src) video.src = src;
+          const revealFrame = () => btn.classList.add('has-frame');
+          video.addEventListener('loadeddata', revealFrame);
+          video.addEventListener('canplay', revealFrame);
+
+          const startPreview = () => {
+            if (!video.src && src) video.src = src;
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+            btn.classList.add('is-playing', 'has-frame');
+          };
+
+          const stopPreview = () => {
+            video.pause();
+            btn.classList.remove('is-playing');
+          };
+
+          btn.addEventListener('pointerenter', startPreview);
+          btn.addEventListener('pointerleave', stopPreview);
+        }
 
         if (poster) {
           if (poster.complete && poster.naturalWidth > 0) btn.classList.add('has-poster');
           poster.addEventListener('load', () => btn.classList.add('has-poster'));
         }
 
-        const startPreview = () => {
-          if (!video.src && src) video.src = src;
-          const p = video.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-          btn.classList.add('is-playing', 'has-frame');
-        };
-
-        const stopPreview = () => {
-          video.pause();
-          btn.classList.remove('is-playing');
-        };
-
-        btn.addEventListener('pointerenter', startPreview);
-        btn.addEventListener('pointerleave', stopPreview);
-
         const triggerShowreelModal = (e) => {
           if (e) e.preventDefault();
-          const data = getContentData();
-          const showreelItem = (data && data.showreel) ? data.showreel : {
+          const latestData = getContentData();
+          const showreelItem = (latestData && latestData.showreel) ? { ...latestData.showreel } : {
             title: (document.getElementById('showreel-title')?.textContent || 'Showreel 2026').trim(),
             category: 'SHOWREEL / 2026',
             description: 'Selected 3D animation, motion design and generative visual experiments.',
             role: '3D & AI Motion Design',
             tools: 'Blender, ComfyUI, After Effects',
             year: '2026',
-            video: src,
+            videoSource: isShowreelYT ? 'youtube' : 'local',
+            videoUrl: isShowreelYT ? showreelData.videoUrl : src,
             poster: 'assets/images/Showreel_min.jpg'
           };
-          if (!showreelItem.video) showreelItem.video = src;
           openProjectInModal(showreelItem, 0);
         };
 
@@ -278,39 +335,65 @@
         }
       }
 
-      // 2. Fix video 5, 6+ click mapping by binding each card directly to its own video/data entry
+      // 2. Bind each motion card directly to its own project data (including videoSource: "youtube" + videoUrl)
       const bindMotionCards = () => {
         if (!animGrid) return;
         const data = getContentData();
-        const list = (data && (data.animations || data.projects || data.motion)) || [];
+        const list = (data && (data.projects || data.animations || data.motion)) || [];
         const cards = Array.from(animGrid.querySelectorAll('.project-card'));
 
         cards.forEach((cardEl, idx) => {
+          const item = list[idx] || {};
+          const cardVid = cardEl.querySelector('video');
+          const isYouTube = String(item.videoSource || '').toLowerCase() === 'youtube';
+          const ytId = extractYouTubeId(item.videoUrl || item.embed || item.youtube || '');
+
+          if (ytId) {
+            if (cardVid) {
+              cardVid.removeAttribute('data-src');
+              cardVid.removeAttribute('src');
+            }
+            const cardBtn = cardEl.querySelector('.preview-button');
+            if (cardBtn && !cardBtn.querySelector('.yt-thumb-img')) {
+              const thumbUrl = item.poster || item.thumbnail || `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+              const img = document.createElement('img');
+              img.className = 'showreel-poster yt-thumb-img';
+              img.src = thumbUrl;
+              img.alt = item.title || '';
+              img.onload = () => cardBtn.classList.add('has-poster');
+              cardBtn.insertBefore(img, cardBtn.firstChild);
+            }
+          } else {
+            const directVideoSrc = item.videoUrl || item.video || item.src || item.file || (cardVid && (cardVid.dataset.src || cardVid.getAttribute('src'))) || '';
+            if (cardVid && directVideoSrc && !cardVid.src && !isYouTube) {
+              cardVid.src = directVideoSrc;
+            }
+          }
+
           if (cardEl.dataset.boundDirect === 'true') return;
           cardEl.dataset.boundDirect = 'true';
 
           const cardBtn = cardEl.querySelector('.preview-button') || cardEl;
-          const cardVid = cardEl.querySelector('video');
-          const item = list[idx] || {};
-          const directVideoSrc = item.video || item.src || item.file || (cardVid && (cardVid.dataset.src || cardVid.getAttribute('src'))) || '';
+          const infoBar = cardEl.querySelector('.project-info');
           const directTitle = item.title || cardEl.querySelector('h3')?.textContent?.trim() || `Project ${idx + 1}`;
           const directCat = item.category || cardEl.querySelector('.project-info p')?.textContent?.trim() || '3D / MOTION';
 
-          if (cardVid && directVideoSrc && !cardVid.src) {
-            cardVid.src = directVideoSrc;
-          }
-
-          cardBtn.addEventListener('click', (e) => {
+          const handleOpen = (e) => {
             e.preventDefault();
             e.stopImmediatePropagation();
+            const currentVid = cardEl.querySelector('video');
+            const fallbackLocalSrc = (currentVid && (currentVid.dataset.src || currentVid.getAttribute('src'))) || '';
             openProjectInModal({
               ...item,
-              title: directTitle,
-              category: directCat,
-              video: directVideoSrc,
-              poster: item.poster || item.thumbnail || (cardVid && cardVid.getAttribute('poster')) || ''
-            }, idx);
-          }, true);
+              title: item.title || cardEl.querySelector('h3')?.textContent?.trim() || directTitle,
+              category: item.category || cardEl.querySelector('.project-info p')?.textContent?.trim() || directCat,
+              videoUrl: isYouTube ? (item.videoUrl || '') : (item.videoUrl || item.video || item.src || item.file || fallbackLocalSrc),
+              poster: item.poster || item.thumbnail || (currentVid && currentVid.getAttribute('poster')) || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '')
+            }, idx + 1);
+          };
+
+          cardBtn.addEventListener('click', handleOpen, true);
+          if (infoBar) infoBar.addEventListener('click', handleOpen);
         });
       };
 
@@ -323,7 +406,7 @@
 
         items.forEach((itemEl, idx) => {
           if (itemEl.parentElement && itemEl.parentElement.classList.contains('visual-card')) return;
-          const labelSpan = itemEl.querySelector('span');
+          const labelSpan = itemEl.querySelector('span:not(.visual-hover-title)');
           const imgEl = itemEl.querySelector('img');
           const vData = visuals[idx] || {};
           const rawTitle = vData.title || (labelSpan && labelSpan.textContent.trim()) || (imgEl && imgEl.alt) || `Visual Study ${String(idx + 1).padStart(2, '0')}`;
