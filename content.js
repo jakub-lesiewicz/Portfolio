@@ -4,8 +4,8 @@
 const PORTFOLIO = {
   profile: {
     email: "jakub.lesiewicz@outlook.com",
-    linkedin: "https://www.linkedin.com/",
-    github: "https://github.com/",
+    linkedin: "https://www.linkedin.com/in/jakub-lesiewicz-46bb5422b/",
+    github: "",
     cv: "assets/cv.pdf"
   },
   showreel: {
