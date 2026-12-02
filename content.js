@@ -12,10 +12,10 @@ const PORTFOLIO = {
     id: "showreel", title: "Showreel 2026", category: "",
     description: "A curated selection of recent 3D animation, motion design and visual experiments. Enjoy!",
     role: "3D Artist / Motion Designer", tools: "Blender, ComfyUI, After Effects", year: "2026",
-    /*videoSource: "local", videoUrl: "assets/videos/Showreel_2026.mp4",
-    */
+    /*videoSource: "local", videoUrl: "assets/videos/Showreel_2026.mp4",*/
+    
     videoSource: "youtube", videoUrl: "https://www.youtube.com/watch?v=M_-sv4Y4Le0",
-    poster: "assets/images/Showreel_min.jpg"
+    /*poster: "assets/images/Showreel_min.jpg"*/
   },
   projects: [
     {id:"project-01",title:"L'Ombre d'Or",category:"Spec Perfume Commercial",description:"An artistic, editorial spec commercial created for a fictional luxury fragrance brand. Combines full 3D environment and product design in Blender with AI-driven motion workflows in ComfyUI.",role:"All Aspects",tools:"Blender · ComfyUI · After Effects",year:"2026",videoSource:"local",videoUrl:"assets/videos/Fragrance.mp4",poster:"assets/images/fragrance_min.jpg"},
@@ -37,5 +37,5 @@ const PORTFOLIO = {
     {role:"Your role / position",company:"Studio or company name",period:"2023 — Present"},
     {role:"Previous role / position",company:"Studio or company name",period:"2021 — 2023"}
   ],
-  skills: ["Blender","After Effects","ComfyUI","Photoshop","Substance 3D"]
+  skills: ["Blender","After Effects","Premiere Pro","ComfyUI","Photoshop","Substance 3D"]
 };
