@@ -262,10 +262,17 @@
         if (titleEl) titleEl.textContent = item.title || (isVisual ? 'Visual Study' : 'Project');
 
         if (isVisual) {
-          const captionText = item.caption || item.description || '';
+          const descText = item.description || item.caption || '';
+          const catText = item.category || (item.description ? (item.caption || '') : '');
           const toolsText = formatListField(item.tools);
-          if (catEl) catEl.textContent = item.category || '';
-          if (descEl) descEl.textContent = captionText;
+          if (catEl) {
+            catEl.textContent = catText;
+            catEl.hidden = !catText;
+          }
+          if (descEl) {
+            descEl.textContent = descText;
+            descEl.hidden = !descText;
+          }
           if (roleEl) roleEl.textContent = item.role || '—';
           if (toolsEl) toolsEl.textContent = toolsText || '—';
           if (yearEl) yearEl.textContent = item.year || '—';
@@ -274,8 +281,16 @@
             mediaBox.innerHTML = `<img src="${(item.image || '').replace(/"/g, '&quot;')}" alt="${(item.title || '').replace(/"/g, '&quot;')}" style="width:100%;height:100%;object-fit:contain;background:#08090b">`;
           }
         } else {
-          if (catEl) catEl.textContent = item.category || item.tag || '3D / MOTION';
-          if (descEl) descEl.textContent = item.description || item.caption || '';
+          const motionCat = item.category || item.tag || '3D / MOTION';
+          const motionDesc = item.description || item.caption || '';
+          if (catEl) {
+            catEl.textContent = motionCat;
+            catEl.hidden = !motionCat;
+          }
+          if (descEl) {
+            descEl.textContent = motionDesc;
+            descEl.hidden = !motionDesc;
+          }
           if (roleEl) roleEl.textContent = item.role || '3D & AI Motion Design';
           if (toolsEl) toolsEl.textContent = formatListField(item.tools) || 'Blender, ComfyUI, After Effects';
           if (yearEl) yearEl.textContent = item.year || '2026';
@@ -508,7 +523,7 @@
           const imgEl = itemEl.querySelector('img');
           const vData = visuals[idx] || {};
           const rawTitle = vData.title || (labelSpan && labelSpan.textContent.trim()) || (imgEl && imgEl.alt) || `Visual Study ${String(idx + 1).padStart(2, '0')}`;
-          const rawCaption = vData.caption || vData.description || '';
+          const rawCaption = vData.caption || vData.category || '';
           const toolsText = formatListField(vData.tools);
           const rightMeta = [vData.role, toolsText].filter(Boolean).join(' · ');
 

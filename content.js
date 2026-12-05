@@ -27,12 +27,12 @@ const PORTFOLIO = {
     {id:"project-06",title:"Marshall",category:"Spec Product Film",description:"A non-commercial 3D product showcase focusing on hard-surface modeling, realistic material shaders, and studio lighting. Built and animated from scratch in Blender with final post-production in After Effects.",role:"Modeling, Lookdev & Motion",tools:"Blender · After Effects",year:"2024",videoSource:"local",videoUrl:"assets/videos/marshall.mp4",poster:"assets/images/marshall_min.jpg"}
   ],
   visuals: [
-    {title:"Volleyball Top",caption:"Product visualisation", tools:"Blender · Photoshop", year:"2025", role:"All Aspects", image:"assets/images/Proskos_top_00.jpg"},
+    {title:"Volleyball Top",caption:"Product visualisation", description:"A Blender scene set up to render photorealistic custom designs on a volleyball top. The same 3D asset was also deployed in an interactive product configurator on the client's website.",tools:"Blender · Photoshop", year:"2025", role:"All Aspects", image:"assets/images/Proskos_top_00.jpg"},
     {title:"Coffee jars visualisation",caption:"Product visualisation", tools:"Blender · Photoshop", role:"All Aspects", year:"2026",image:"assets/images/Littles_render.png"},
     {title:"Liquor bottle visualisation",caption:"Product visualisation", tools:"Blender · Photoshop · ComfyUI", year:"2024", role:"All Aspects",image:"assets/images/Soplica_render.png"},
     {title:"Livingroom archvis",caption:"Architectural visualisation", tools:"Blender · Photoshop", year:"2025",role:"All Aspects",image:"assets/images/FIn_JPG.jpg"},
     {title:"Small kitchen archvis",caption:"Interior study", tools:"Blender · Photoshop", year:"2024",role:"All Aspects", image:"assets/images/kuchnia kostrzi_fin.png"},
-    {title:"Giftbox product shot",caption:"Ecommerce product shot", tools:"Blender · Photoshop · ComfyUI", year:"2025",role:"AI inpaint & retouch", image:"assets/images/Kosz_02.jpg"}
+    {title:"Giftbox product shot",caption:"Ecommerce product shot", description:"Sample packshot from a 100 product batch for a client's website, generated via a custom ComfyUI workflow that keeps the original product intact.",tools:"Blender · Photoshop · ComfyUI", year:"2025",role:"AI inpaint & retouch", image:"assets/images/Kosz_02.jpg"}
   ],
   experience: [
     {role:"Your role / position",company:"Studio or company name",period:"2023 — Present"},

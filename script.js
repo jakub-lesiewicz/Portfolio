@@ -135,7 +135,7 @@
       <div class="project-info">
         <div class="project-info-left">
           <h3>${esc(v.title)}</h3>
-          ${v.caption ? `<p class="visual-caption">${esc(v.caption)}</p>` : ""}
+          ${(v.caption || v.category) ? `<p class="visual-caption">${esc(v.caption || v.category)}</p>` : ""}
         </div>
         ${submeta ? `<span class="project-submeta">${esc(submeta)}</span>` : ""}
         <span>↗</span>
@@ -329,7 +329,9 @@
     $("#modal-number").textContent = String(projects.indexOf(p) + 1).padStart(2, "0");
     $("#modal-title").textContent = p.title;
     $("#modal-category").textContent = p.category || "3D / MOTION";
+    $("#modal-category").hidden = false;
     $("#modal-description").textContent = p.description || "";
+    $("#modal-description").hidden = !p.description;
     $("#modal-role").textContent = p.role || "—";
     $("#modal-tools").textContent = formatList(p.tools) || "—";
     $("#modal-year").textContent = p.year || "—";
@@ -388,10 +390,14 @@
       img.src = v.image;
       img.alt = v.title;
       img.style.cssText = "width:100%;height:100%;object-fit:contain;background:#08090b";
+      const descText = v.description || v.caption || "";
+      const catText = v.category || (v.description ? (v.caption || "") : "");
       $("#modal-number").textContent = String(i + 1).padStart(2, "0");
       $("#modal-title").textContent = v.title;
-      $("#modal-category").textContent = v.category || "";
-      $("#modal-description").textContent = v.caption || v.description || "";
+      $("#modal-category").textContent = catText;
+      $("#modal-category").hidden = !catText;
+      $("#modal-description").textContent = descText;
+      $("#modal-description").hidden = !descText;
       $("#modal-role").textContent = v.role || "—";
       $("#modal-tools").textContent = formatList(v.tools) || "—";
       $("#modal-year").textContent = v.year || "—";
