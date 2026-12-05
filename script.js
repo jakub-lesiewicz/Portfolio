@@ -4,8 +4,6 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 
-  // Dark backdrop, smooth fade-in from black, blur only after first hover pause,
-  // and hover blur + title reveal on still visual items
   const previewStyle = document.createElement("style");
   previewStyle.textContent = `
     .preview-button {
@@ -27,7 +25,6 @@
       transition: none !important;
     }
 
-    /* Still image hover blur + project title overlay */
     .visual-item {
       position: relative;
       overflow: hidden;
@@ -69,6 +66,10 @@
   `;
   document.head.appendChild(previewStyle);
 
+  function formatList(val) {
+    return Array.isArray(val) ? val.join(" · ") : (val || "");
+  }
+
   function youtubeEmbed(value) {
     if (!value) return "";
     const match = String(value).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=|shorts\/))([A-Za-z0-9_-]{6,})/);
@@ -76,7 +77,6 @@
     return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1`;
   }
 
-  // Hydrate static Showreel card from PORTFOLIO.showreel
   const showreelData = PORTFOLIO.showreel || {};
   const showreelVideo = $("#showreel-video");
   if (showreelVideo) {
@@ -89,7 +89,7 @@
     }
   }
   if ($("#showreel-title") && showreelData.title) $("#showreel-title").textContent = showreelData.title;
-  if ($("#showreel-meta") && showreelData.tools) $("#showreel-meta").textContent = showreelData.tools;
+  if ($("#showreel-meta") && showreelData.tools) $("#showreel-meta").textContent = formatList(showreelData.tools);
   if ($("#showreel-tag") && showreelData.year) $("#showreel-tag").textContent = `SHOWREEL / ${showreelData.year}`;
 
   function previewMarkup(p) {
@@ -102,6 +102,7 @@
     const placeholderText = hasVideo
       ? (isYoutube ? "YOUTUBE PROJECT — OPEN TO WATCH" : "VIDEO PREVIEW")
       : "ADD PROJECT VIDEO";
+    const submeta = [p.role, formatList(p.tools)].filter(Boolean).join(" · ");
 
     return `
       <button class="preview-button" type="button" aria-label="Open ${esc(p.title)} project">
@@ -111,7 +112,8 @@
         <span class="open-indicator">↗</span>
       </button>
       <div class="project-info">
-        <div><h3>${esc(p.title)}</h3><p>${esc(p.category || "")}</p></div>
+        <div class="project-info-left"><h3>${esc(p.title)}</h3><p>${esc(p.category || "")}</p></div>
+        ${submeta ? `<span class="project-submeta">${esc(submeta)}</span>` : ""}
         <span>↗</span>
       </div>`;
   }
@@ -121,12 +123,25 @@
   grid.innerHTML = PORTFOLIO.projects.map(p => `<article class="project-card" data-project-id="${esc(p.id)}">${previewMarkup(p)}</article>`).join("");
 
   const visuals = $("#visual-grid");
-  visuals.innerHTML = PORTFOLIO.visuals.map(v => `
-    <button class="visual-item" type="button" aria-label="View ${esc(v.title)}">
-      <img src="${esc(v.image)}" alt="${esc(v.title)}" loading="lazy" onerror="this.style.opacity='.12'">
-      <span class="visual-hover-title">${esc(v.title)}</span>
-      <span>${esc(v.title)}</span>
-    </button>`).join("");
+  visuals.innerHTML = PORTFOLIO.visuals.map(v => {
+    const toolsText = formatList(v.tools);
+    const submeta = [v.role, toolsText].filter(Boolean).join(" · ");
+    return `
+    <article class="visual-card">
+      <button class="visual-item" type="button" aria-label="View ${esc(v.title)}">
+        <img src="${esc(v.image)}" alt="${esc(v.title)}" loading="lazy" onerror="this.style.opacity='.12'">
+        <span class="visual-hover-title">${esc(v.title)}</span>
+      </button>
+      <div class="project-info">
+        <div class="project-info-left">
+          <h3>${esc(v.title)}</h3>
+          ${v.caption ? `<p class="visual-caption">${esc(v.caption)}</p>` : ""}
+        </div>
+        ${submeta ? `<span class="project-submeta">${esc(submeta)}</span>` : ""}
+        <span>↗</span>
+      </div>
+    </article>`;
+  }).join("");
 
   $("#experience-list").innerHTML = PORTFOLIO.experience.map(e => `
     <div class="experience-item"><strong>${esc(e.role)}</strong><span>${esc(e.company)} · ${esc(e.period)}</span></div>`).join("");
@@ -137,8 +152,6 @@
   $("#github-link").href = PORTFOLIO.profile.github;
   $("#year").textContent = new Date().getFullYear();
 
-  // Seek to ~35% of the video so the auto-generated thumbnail shows an active later frame
-  // instead of a dark/fade-in opening frame.
   function generateVideoThumbnail(video, button) {
     if (!video.src && video.dataset.src) {
       video.preload = "auto";
@@ -157,9 +170,7 @@
         try {
           video.currentTime = targetTime;
           return;
-        } catch (_) {
-          // Fall back to current decoded frame if seeking fails
-        }
+        } catch (_) {}
       }
       markReady();
     };
@@ -186,7 +197,6 @@
         if (button) button.classList.add("has-poster", "has-frame");
       };
       img.onerror = () => {
-        // Poster file missing or failed -> auto-generate frame from video right away
         video.removeAttribute("poster");
         generateVideoThumbnail(video, button);
       };
@@ -196,7 +206,6 @@
     }
   }
 
-  // Snappy ~300ms speed-ramp so playback slows smoothly without dipping into choppy low-rate frame stutter
   const rampControllers = new WeakMap();
 
   function cancelSpeedRamp(video) {
@@ -219,7 +228,6 @@
     const step = now => {
       const elapsed = now - startTime;
       const t = Math.min(elapsed / rampMs, 1);
-      // Quadratic ease-out down to 0.25x, then pause before low-rate browser frame stutter occurs
       const eased = 1 - Math.pow(1 - t, 2);
       const nextRate = startRate * (1 - eased);
 
@@ -268,7 +276,6 @@
 
           const startPlayback = (withFadeFromBlack) => {
             if (withFadeFromBlack) {
-              // Dip to black before seeking to 0 so the jump from the 35% auto-thumbnail doesn't flash
               video.classList.add("is-fading-from-black");
               try {
                 video.currentTime = 0;
@@ -297,8 +304,6 @@
             }
           };
 
-          // First hover ever: always start from 0:00 with a subtle fade-in from black.
-          // Subsequent hovers: resume smoothly from wherever the speed-ramp stopped.
           if (!video.dataset.hasHovered) {
             video.dataset.hasHovered = "true";
             if (video.readyState >= 1) {
@@ -326,7 +331,7 @@
     $("#modal-category").textContent = p.category || "3D / MOTION";
     $("#modal-description").textContent = p.description || "";
     $("#modal-role").textContent = p.role || "—";
-    $("#modal-tools").textContent = p.tools || "—";
+    $("#modal-tools").textContent = formatList(p.tools) || "—";
     $("#modal-year").textContent = p.year || "—";
     media.innerHTML = "";
 
@@ -374,25 +379,30 @@
     if (e.key === "Escape" && modal.classList.contains("open")) closeProject();
   });
 
-  document.querySelectorAll(".visual-item").forEach((btn, i) => btn.addEventListener("click", () => {
+  document.querySelectorAll(".visual-card").forEach((cardEl, i) => {
     const v = PORTFOLIO.visuals[i];
-    media.innerHTML = "";
-    const img = document.createElement("img");
-    img.src = v.image;
-    img.alt = v.title;
-    img.style.cssText = "width:100%;height:100%;object-fit:contain;background:#08090b";
-    $("#modal-number").textContent = String(i + 1).padStart(2, "0");
-    $("#modal-title").textContent = v.title;
-    $("#modal-category").textContent = "STILL VISUALISATION";
-    $("#modal-description").textContent = "Still image / visualisation.";
-    $("#modal-role").textContent = "—";
-    $("#modal-tools").textContent = "—";
-    $("#modal-year").textContent = "—";
-    media.appendChild(img);
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  }));
+    if (!v) return;
+    const openVisual = () => {
+      media.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = v.image;
+      img.alt = v.title;
+      img.style.cssText = "width:100%;height:100%;object-fit:contain;background:#08090b";
+      $("#modal-number").textContent = String(i + 1).padStart(2, "0");
+      $("#modal-title").textContent = v.title;
+      $("#modal-category").textContent = v.category || "";
+      $("#modal-description").textContent = v.caption || v.description || "";
+      $("#modal-role").textContent = v.role || "—";
+      $("#modal-tools").textContent = formatList(v.tools) || "—";
+      $("#modal-year").textContent = v.year || "—";
+      media.appendChild(img);
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    };
+    $(".visual-item", cardEl)?.addEventListener("click", openVisual);
+    $(".project-info", cardEl)?.addEventListener("click", openVisual);
+  });
 
   const toggle = $(".menu-toggle"), nav = $(".main-nav");
   toggle.addEventListener("click", () => {

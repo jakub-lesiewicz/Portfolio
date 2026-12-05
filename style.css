@@ -131,7 +131,6 @@ button{font:inherit}
   display:flex;
   justify-content:center;
 }
-/* Increased signature size by ~15% */
 .hero-signature-svg{
   display:block;
   width:auto;
@@ -389,11 +388,14 @@ button{font:inherit}
 .project-info{
   display:flex;
   justify-content:space-between;
-  align-items:baseline;
-  gap:12px;
+  align-items:flex-start;
+  gap:14px;
   padding:11px 2px 0;
   background:transparent;
   cursor:pointer;
+}
+.project-info-left{
+  min-width:0;
 }
 .project-info h3{
   margin:0;
@@ -402,20 +404,33 @@ button{font:inherit}
   color:var(--ink);
 }
 .project-info p{
-  margin:0;
+  margin:2px 0 0;
   color:var(--muted);
   font-family:"DM Mono",monospace;
   font-size:9px;
   letter-spacing:1.1px;
   text-transform:uppercase;
 }
-.project-info>span{
+.project-submeta{
+  margin-left:auto;
+  color:#8c909a;
+  font-family:Manrope,Arial,sans-serif;
+  font-size:11px;
+  font-weight:400;
+  letter-spacing:0;
+  text-transform:none;
+  line-height:1.35;
+  text-align:right;
+  max-width:52%;
+}
+.project-info>span:last-child{
   color:var(--muted);
   font-size:12px;
+  flex-shrink:0;
   transition:transform .2s ease,color .2s ease;
 }
-.project-card:hover .project-info>span,
-.visual-card:hover .project-info>span{
+.project-card:hover .project-info>span:last-child,
+.visual-card:hover .project-info>span:last-child{
   color:var(--ink);
   transform:translate(2px,-2px);
 }
@@ -447,6 +462,17 @@ button{font:inherit}
 }
 .visual-item:hover img,
 .visual-card:hover .visual-item img{transform:scale(1.03)}
+
+.visual-caption{
+  margin:2px 0 0 !important;
+  color:var(--muted) !important;
+  font-family:Manrope,Arial,sans-serif !important;
+  font-size:12px !important;
+  font-weight:400 !important;
+  letter-spacing:0 !important;
+  text-transform:none !important;
+  line-height:1.4 !important;
+}
 
 /* About & Toolkit */
 .about-section{
@@ -636,3 +662,55 @@ button{font:inherit}
 .brand img:not([hidden]) + .brand-fallback,
 .footer-mark img:not([hidden]) + span{display:none}
 .brand img,.footer-mark img{display:block}
+
+/* Modal previous / next navigation arrows */
+.modal-nav-btn{
+  position:fixed;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:60;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.94);
+  color:var(--ink);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  box-shadow:0 10px 28px rgba(17,18,20,.16);
+  backdrop-filter:blur(8px);
+  transition:background .2s ease,transform .2s ease,border-color .2s ease;
+}
+.modal-nav-btn svg{
+  width:18px;
+  height:18px;
+  display:block;
+  stroke:currentColor;
+  stroke-width:1.85;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.modal-nav-btn:hover{
+  background:#ffffff;
+  border-color:#b9bec8;
+  transform:translateY(-50%) scale(1.06);
+}
+.modal-prev{left:20px}
+.modal-next{right:20px}
+
+.project-modal:not(.open) .modal-nav-btn{display:none}
+
+@media(max-width:1160px){
+  .modal-nav-btn{
+    width:40px;
+    height:40px;
+    top:auto;
+    bottom:16px;
+    transform:none;
+  }
+  .modal-nav-btn:hover{transform:scale(1.05)}
+  .modal-prev{left:18px}
+  .modal-next{right:18px}
+}
